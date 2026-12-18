@@ -4,7 +4,7 @@ One Streamlit chat app for five LLM providers: **OpenAI, Anthropic Claude, Googl
 
 ## Features
 
-- **5 providers behind one interface:** cloud APIs and fully local models
+- **5 providers behind one interface:** cloud APIs and fully local models (Ollama is detected automatically)
 - **Streaming answers:** text appears word by word as it's generated
 - **Conversation memory:** the last 10 messages are sent as context, which keeps follow-ups working without unbounded token cost
 - **Model comparison:** every answer is tagged with its provider and model
@@ -58,7 +58,16 @@ cp .env.example .env    # add keys only for the providers you want to use
 streamlit run app.py
 ```
 
-**Local models:** install [Ollama](https://ollama.com), then pull a model, for example `ollama pull gemma3:1b`. Select "Ollama (local)" in the sidebar. No API key is needed.
+**Local models:** install [Ollama](https://ollama.com), then pull a model, for example `ollama pull gemma3:1b`. "Ollama (local)" appears in the provider list automatically when Ollama is running. No API key is needed.
+
+## Deploy to Streamlit Community Cloud
+
+1. Push this repo to GitHub.
+2. On [share.streamlit.io](https://share.streamlit.io), click **Create app**, then pick this repo, branch `main` and file `app.py`.
+3. Optional: under **Advanced settings → Secrets**, add a free-tier key so visitors can try it without their own, for example `GROQ_API_KEY = "..."`. Streamlit exposes these secrets as environment variables, so no code change is needed.
+4. Click **Deploy**.
+
+Ollama isn't available on a cloud host, so the deployed app automatically shows only the cloud providers. Don't add paid OpenAI, Claude or Gemini keys to a public app, because anyone with the link could spend your credit. Visitors can paste their own keys in the sidebar instead.
 
 ## Project structure
 

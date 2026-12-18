@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-from providers import PROVIDERS, friendly_error, resolve_api_key
+from providers import PROVIDERS, friendly_error, ollama_is_running, resolve_api_key
 
 load_dotenv()
 
@@ -27,14 +27,26 @@ st.set_page_config(page_title="Multi-LLM Chatbot", page_icon="🤖")
 st.title("🤖 Multi-LLM Chatbot")
 st.caption("Chat with OpenAI, Claude, Gemini, Groq or a local Ollama model, and switch models mid-conversation to compare answers.")
 
+@st.cache_data(ttl=30, show_spinner=False)
+def detect_ollama() -> bool:
+    """Checked at most every 30 seconds, so starting Ollama later is picked up after a refresh."""
+    return ollama_is_running()
+
+
+# Local Ollama models are offered only when Ollama is running on this machine,
+# so a cloud deployment shows the cloud providers only.
+available_providers = {name: p for name, p in PROVIDERS.items() if not p.local or detect_ollama()}
+
 # Each message is stored with the model that wrote it, so answers can be compared.
 if "messages" not in st.session_state:
     st.session_state.messages = []  # [{"role": "user" | "assistant", "content": str, "model": str | None}]
 
 with st.sidebar:
     st.header("Model settings")
-    provider_name = st.selectbox("Provider", list(PROVIDERS))
-    provider = PROVIDERS[provider_name]
+    provider_name = st.selectbox("Provider", list(available_providers))
+    provider = available_providers[provider_name]
+    if len(available_providers) < len(PROVIDERS):
+        st.caption("Local Ollama models appear here when Ollama is running on this machine.")
 
     model = st.selectbox("Model", provider.models, key=f"model_{provider_name}")
     custom_model = st.text_input("Or type another model name", key=f"custom_{provider_name}",

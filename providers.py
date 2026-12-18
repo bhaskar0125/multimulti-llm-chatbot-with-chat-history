@@ -63,6 +63,17 @@ PROVIDERS = {
 }
 
 
+def ollama_is_running(timeout: float = 1.0) -> bool:
+    """True if an Ollama server answers at OLLAMA_BASE_URL (it never does on a cloud host)."""
+    import urllib.request
+    base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+    try:
+        with urllib.request.urlopen(f"{base_url}/api/tags", timeout=timeout) as response:
+            return response.status == 200
+    except Exception:
+        return False
+
+
 def resolve_api_key(provider: Provider, typed_key: str = "") -> Optional[str]:
     """A key typed in the sidebar wins; otherwise use the first matching environment variable (.env)."""
     if typed_key.strip():
